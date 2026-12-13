@@ -268,12 +268,6 @@ function renderToday() {
     </section>`;
   }).join('');
 
-  const openNotes = state.notes.filter((n) => !n.done && n.due && n.due <= ui.day)
-    .sort((a, b) => a.due.localeCompare(b.due));
-  const importantNoDate = state.notes.filter((n) => !n.done && !n.due && n.important);
-  const reminders = [...openNotes, ...importantNoDate];
-  const shopOpen = state.shopping.filter((s) => !s.done).length;
-
   return `
   <div class="section-head">
     <button class="icon-btn nav" data-act="day" data-d="-1" aria-label="Edellinen päivä">‹</button>
@@ -292,17 +286,7 @@ function renderToday() {
 
   <div class="rhythm" aria-label="Vuorokauden rytmi">${rhythm}</div>
 
-  ${periods || `<div class="card empty"><span class="e-ico">🌿</span>Ei rutiineja tälle päivälle.<br><button class="btn small" style="margin-top:10px" data-act="goto" data-tab="rutiinit">Lisää rutiineja</button></div>`}
-
-  <section class="card">
-    <div class="period-head"><h3>📝 Muistettavaa</h3><button class="btn ghost small" data-act="goto" data-tab="muistilista">Avaa</button></div>
-    ${reminders.length ? `<ul class="list">${reminders.slice(0, 6).map(noteItem).join('')}</ul>` : '<p class="muted small" style="margin:6px 0 0">Ei erääntyviä asioita.</p>'}
-  </section>
-
-  <section class="card">
-    <div class="period-head"><h3>🛒 Ostoslista</h3><button class="btn ghost small" data-act="goto" data-tab="ostokset">Avaa</button></div>
-    <p class="muted small" style="margin:6px 0 0">${shopOpen ? `${shopOpen} ${shopOpen === 1 ? 'tuote' : 'tuotetta'} hankittavana: ${esc(state.shopping.filter((s) => !s.done).slice(0, 4).map((s) => s.name).join(', '))}${shopOpen > 4 ? '…' : ''}` : 'Kaikki hankittu.'}</p>
-  </section>`;
+  ${periods || `<div class="card empty"><span class="e-ico">🌿</span>Ei rutiineja tälle päivälle.<br><button class="btn small" style="margin-top:10px" data-act="goto" data-tab="rutiinit">Lisää rutiineja</button></div>`}`;
 }
 function routineCheckItem(r, doneAt) {
   const meta = [r.freq !== 'daily' ? scheduleLabel(r) : '', r.note, doneAt ? `✓ klo ${doneAt}` : ''].filter(Boolean).map(esc).join(' · ');
@@ -450,7 +434,7 @@ function editNote(id) {
     <label class="field"><span>Asia</span><input type="text" name="title" required maxlength="120" value="${esc(n.title)}"></label>
     <label class="field"><span>Eräpäivä (valinnainen)</span><input type="date" name="due" value="${esc(n.due)}"></label>
     <label class="field"><span>Lisätieto</span><input type="text" name="note" maxlength="200" value="${esc(n.note)}"></label>
-    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="important" ${n.important ? 'checked' : ''}> ⭐ Tärkeä (näkyy Tänään-näkymässä)</label>
+    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="important" ${n.important ? 'checked' : ''}> ⭐ Tärkeä (näkyy listan kärjessä)</label>
     ${dialogActions(true)}`, {
     onSave: (fd) => {
       const title = fd.get('title').trim();

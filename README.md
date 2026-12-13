@@ -4,7 +4,7 @@ Lapsen hoidon arjen apuri vanhempainvapaalle. Puhelimeen asennettava web-sovellu
 
 ## Ominaisuudet (v1.0)
 
-- **Tänään** – päivän rutiinit jaettuna vuorokauden rytmiin (🌅 aamu 05–10, ☀️ päivä 10–16, 🌆 ilta 16–21, 🌙 yö 21–05), edistymispalkki, kuittaus kellonajalla, selaus edellisiin ja tuleviin päiviin, erääntyvät muistettavat ja ostoslistan tilanne.
+- **Tänään** – päivän rutiinit jaettuna vuorokauden rytmiin (🌅 aamu 05–10, ☀️ päivä 10–16, 🌆 ilta 16–21, 🌙 yö 21–05), edistymispalkki, kuittaus kellonajalla, selaus edellisiin ja tuleviin päiviin.
 - **Rutiinit** – toistuvuus päivittäin, viikoittain (valitut viikonpäivät), kuukausittain (päivä kuukaudesta) tai joka N. päivä. Kellonaika valitsee vuorokaudenajan automaattisesti. Rutiinin voi laittaa tauolle.
 - **Muistilista** – muut muistettavat asiat, eräpäivä, ⭐ tärkeä -merkintä, myöhässä olevat korostetaan.
 - **Hankinnat ja ostokset** – kategoriat, määrät, usein tarvittavien pikalisäys, hankitut erikseen.
