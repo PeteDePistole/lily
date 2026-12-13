@@ -15,11 +15,10 @@ Tiedot tallentuvat vain laitteelle (`localStorage`). Mitään ei lähetetä palv
 ## Käyttö
 
 ### Puhelimessa (GitHub Pages)
-1. Kerran: GitHubissa **Settings → Pages → Source: GitHub Actions**.
-2. Avaa `https://petedepistole.github.io/lily/` puhelimen selaimessa.
-3. iPhone: Jaa → *Lisää Koti-valikkoon*. Android/Chrome: valikko → *Asenna sovellus*.
+1. Avaa **https://petedepistole.github.io/lily/** puhelimen selaimessa.
+2. iPhone: Jaa → *Lisää Koti-valikkoon*. Android/Chrome: valikko → *Asenna sovellus*.
 
-Julkaisu on automaattinen: jokainen push `main`-haaraan julkaisee uuden version ([.github/workflows/pages.yml](.github/workflows/pages.yml)). Työnkulku vaihtaa samalla offline-välimuistin version, joten asennettu sovellus hakee päivityksen seuraavalla avauskerralla. Julkaisun tilan näkee repon **Actions**-välilehdeltä.
+Julkaisu on automaattinen: GitHub Pages (Source: *Deploy from a branch → `main` / root*) julkaisee uuden version jokaisen `main`-haaraan tehdyn pushin jälkeen. Sovellus hakee uusimmat tiedostot aina, kun verkko on saatavilla. Kun tiedostoja lisätään tai poistetaan, päivitä myös `sw.js`:n `CACHE`-versio ja `ASSETS`-lista.
 
 ### Paikallisesti
 ```powershell
