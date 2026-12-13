@@ -89,6 +89,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
   backdrop-filter: blur(10px);
 }
 .brand { display: flex; gap: 10px; align-items: center; }
+.topbar-center { flex: 1; display: flex; align-items: center; justify-content: center; gap: 4px; min-width: 0; }
+.day-title { text-align: center; min-width: 9.5em; }
+.day-title h2 { font-size: 1.2rem; }
 .brand h1 { font-size: 1.25rem; letter-spacing: .02em; }
 .brand p { margin: 0; }
 .icon-btn {
@@ -163,11 +166,16 @@ main { max-width: 680px; margin: 0 auto; padding: 4px 16px 24px; outline: none; 
 /* Vuorokausirytmi */
 .rhythm { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 6px 0 14px; }
 .rhythm button {
-  border: 1px solid var(--border); background: var(--surface); border-radius: 12px; padding: 8px 4px;
-  cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: .8rem;
+  border: 1px solid var(--border); background: var(--surface); border-radius: 12px; padding: 10px 12px;
+  cursor: pointer; display: flex; flex-direction: row; align-items: center; justify-content: flex-start;
+  gap: 10px; font-size: .85rem; text-align: left; min-width: 0;
 }
-.rhythm button .r-ico { font-size: 1.2rem; }
-.rhythm button .r-count { font-size: .72rem; color: var(--muted); }
+.rhythm button .r-ico { font-size: 1.5rem; line-height: 1; flex: none; }
+.rhythm button .r-text { display: flex; flex-direction: column; min-width: 0; }
+.rhythm button .r-name { font-weight: 600; }
+.rhythm button .r-count { font-size: .75rem; color: var(--muted); white-space: nowrap; }
+/* Kapealla näytöllä 2 × 2, jotta ikoni ja tekstit mahtuvat vierekkäin */
+@media (max-width: 560px) { .rhythm { grid-template-columns: repeat(2, 1fr); } }
 .rhythm button.current { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 .period { border-left: 5px solid var(--p, var(--accent)); }
 .period[data-p="aamu"] { --p: var(--aamu); }

@@ -172,11 +172,7 @@ function applyTheme() {
   const bg = getComputedStyle(root).getPropertyValue('--bg').trim();
   $('meta[name="theme-color"]').setAttribute('content', bg || '#f6f1ea');
 }
-function updateHeader() {
-  const name = state.settings.childName.trim();
-  const d = new Date().toLocaleDateString('fi-FI', { weekday: 'long', day: 'numeric', month: 'long' });
-  $('#today-label').textContent = (name ? `${name} · ` : '') + d;
-}
+
 
 let toastTimer;
 function toast(msg) {
@@ -230,12 +226,20 @@ window.addEventListener('hashchange', () => setTab(location.hash.slice(1)));
 
 const view = $('#view');
 function render() {
-  updateHeader();
+  $('#topbar-center').innerHTML = '';
   const renderers = { tanaan: renderToday, rutiinit: renderRoutines, muistilista: renderNotes, ostokset: renderShopping };
   view.innerHTML = renderers[ui.tab]();
   afterRender[ui.tab]?.();
 }
 const afterRender = {};
+$('#topbar-center').addEventListener('click', (e) => {
+  const t = e.target.closest('[data-act="day"]');
+  if (t) changeDay(Number(t.dataset.d));
+});
+function changeDay(n) {
+  ui.day = n === 0 ? todayKey() : dateKey(addDays(parseKey(ui.day), n));
+  render();
+}
 
 // ---------- Tänään ----------
 function renderToday() {
@@ -254,8 +258,9 @@ function renderToday() {
     const list = due.filter((r) => r.period === p.id);
     const left = list.filter((r) => !comp[r.id]).length;
     return `<button data-act="jump" data-p="${p.id}" class="${p.id === cur ? 'current' : ''}">
-      <span class="r-ico" aria-hidden="true">${p.ico}</span><span>${p.name}</span>
-      <span class="r-count">${list.length ? (left ? `${left} jäljellä` : 'valmis ✓') : '–'}</span></button>`;
+      <span class="r-ico" aria-hidden="true">${p.ico}</span>
+      <span class="r-text"><span class="r-name">${p.name}</span>
+      <span class="r-count">${list.length ? (left ? `${left} jäljellä` : 'valmis ✓') : '–'}</span></span></button>`;
   }).join('');
 
   const periods = PERIODS.map((p) => {
@@ -268,13 +273,14 @@ function renderToday() {
     </section>`;
   }).join('');
 
-  return `
-  <div class="section-head">
+  // Päivän valinta näytetään yläpalkissa logon ja asetusnapin välissä.
+  $('#topbar-center').innerHTML = `
     <button class="icon-btn nav" data-act="day" data-d="-1" aria-label="Edellinen päivä">‹</button>
-    <div style="text-align:center"><h2>${esc(dayTitle)}</h2><div class="muted small">${fmtDate(ui.day, { day: 'numeric', month: 'long', year: 'numeric' })}</div></div>
-    <button class="icon-btn nav" data-act="day" data-d="1" aria-label="Seuraava päivä">›</button>
-  </div>
-  ${!isToday ? '<p style="text-align:center;margin:-4px 0 10px"><button class="btn ghost small" data-act="day" data-d="0">Palaa tähän päivään</button></p>' : ''}
+    <div class="day-title"><h2>${esc(dayTitle)}</h2><div class="muted small">${state.settings.childName.trim() ? `${esc(state.settings.childName.trim())} · ` : ''}${fmtDate(ui.day, { day: 'numeric', month: 'long', year: 'numeric' })}</div></div>
+    <button class="icon-btn nav" data-act="day" data-d="1" aria-label="Seuraava päivä">›</button>`;
+
+  return `
+  ${!isToday ? '<p style="text-align:center;margin:8px 0 10px"><button class="btn ghost small" data-act="day" data-d="0">Palaa tähän päivään</button></p>' : ''}
 
   <section class="card summary">
     <div class="big">${done}/${due.length}</div>
@@ -524,7 +530,8 @@ function openSettings() {
   const s = state.settings;
   openDialog(`
     <h2>Asetukset</h2>
-    <label class="field"><span>Lapsen nimi tai lempinimi (näkyy yläpalkissa)</span><input type="text" name="childName" maxlength="40" value="${esc(s.childName)}"></label>
+
+    <label class="field"><span>Lapsen nimi tai lempinimi (näkyy päivämäärän edessä)</span><input type="text" name="childName" maxlength="40" value="${esc(s.childName)}"></label>
     <div class="field"><span class="muted small" style="display:block;margin-bottom:6px">Teema</span>
       <div class="theme-pick" role="radiogroup" aria-label="Teema">
         ${THEMES.map((t) => `<label class="theme-opt"><input type="radio" name="theme" value="${t.id}" ${s.theme === t.id ? 'checked' : ''}><i class="theme-prev" data-prev="${t.id}" aria-hidden="true"></i><span>${t.ico} ${t.name}</span></label>`).join('')}
@@ -593,11 +600,7 @@ view.addEventListener('click', (e) => {
   if (!t || t.matches('input[type="checkbox"]')) return;
   const { act, id } = t.dataset;
   switch (act) {
-    case 'day': {
-      const n = Number(t.dataset.d);
-      ui.day = n === 0 ? todayKey() : dateKey(addDays(parseKey(ui.day), n));
-      render(); break;
-    }
+    case 'day': changeDay(Number(t.dataset.d)); break;
     case 'jump': $(`#p-${t.dataset.p}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); break;
     case 'goto': setTab(t.dataset.tab); break;
     case 'rfilter': ui.routineFilter = t.dataset.f; render(); break;
