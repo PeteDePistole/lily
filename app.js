@@ -278,11 +278,11 @@ function renderToday() {
   // Päivän valinta näytetään yläpalkissa logon ja asetusnapin välissä.
   $('#topbar-center').innerHTML = `
     <button class="icon-btn nav" data-act="day" data-d="-1" aria-label="Edellinen päivä">‹</button>
-    <div class="day-title"><h2>${esc(dayTitle)}</h2><div class="muted small">${state.settings.childName.trim() ? `${esc(state.settings.childName.trim())} · ` : ''}${fmtDate(ui.day, { day: 'numeric', month: 'long', year: 'numeric' })}</div></div>
+    <button type="button" class="day-title" data-act="day" data-d="0" ${isToday ? 'aria-current="date"' : 'title="Palaa tähän päivään"'}><span class="day-name">${esc(dayTitle)}</span><span class="muted small">${state.settings.childName.trim() ? `${esc(state.settings.childName.trim())} · ` : ''}${fmtDate(ui.day, { day: 'numeric', month: 'long', year: 'numeric' })}</span></button>
     <button class="icon-btn nav" data-act="day" data-d="1" aria-label="Seuraava päivä">›</button>`;
 
   return `
-  ${!isToday ? '<p style="text-align:center;margin:8px 0 10px"><button class="btn ghost small" data-act="day" data-d="0">Palaa tähän päivään</button></p>' : ''}
+
 
   <section class="card summary">
     <div class="big">${done}/${due.length}</div>

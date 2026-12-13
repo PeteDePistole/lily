@@ -90,8 +90,13 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 .brand { display: flex; gap: 10px; align-items: center; }
 .topbar-center { flex: 1; display: flex; align-items: center; justify-content: center; gap: 4px; min-width: 0; }
-.day-title { text-align: center; min-width: 9.5em; }
-.day-title h2, .topbar-title { font-size: 1.2rem; }
+/* Päiväotsikko on painike: painamalla palataan tähän päivään */
+.day-title {
+  display: flex; flex-direction: column; align-items: center; min-width: 9.5em;
+  border: 0; background: transparent; color: inherit; cursor: pointer; padding: 2px 8px; border-radius: 10px;
+}
+.day-title:hover { background: var(--surface-2); }
+.day-title .day-name, .topbar-title { font-size: 1.2rem; font-weight: 700; line-height: 1.2; }
 .topbar-title { text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .brand h1 { font-size: 1.25rem; letter-spacing: .02em; }
 .brand p { margin: 0; }
