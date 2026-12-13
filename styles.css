@@ -79,6 +79,11 @@ h3 { font-size: 1.05rem; }
 .muted { color: var(--muted); }
 .small { font-size: .82rem; }
 button, input, select, textarea { font: inherit; color: inherit; }
+/* Ei zoomausta sormilla: kaksoisnapautus ja nipistys estetty (myös app.js iOS-eleille).
+   Kentissä vähintään 16 px, ettei iPhone zoomaa automaattisesti kenttään kirjoitettaessa. */
+html, body { touch-action: pan-x pan-y; }
+button, a, label, input, select, textarea { touch-action: manipulation; }
+input, select, textarea { font-size: max(16px, 1em); }
 
 /* Yläpalkki */
 .topbar {

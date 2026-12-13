@@ -685,6 +685,12 @@ setInterval(() => {
 }, 60 * 1000);
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyTheme);
 
+// ---------- Zoomauksen esto ----------
+// iPhonen Safari ohittaa viewportin user-scalable=no -asetuksen, joten nipistyseleet estetään erikseen.
+['gesturestart', 'gesturechange', 'gestureend'].forEach((ev) =>
+  document.addEventListener(ev, (e) => e.preventDefault(), { passive: false }));
+document.addEventListener('touchmove', (e) => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+
 // ---------- Käynnistys ----------
 applyTheme();
 setTab(location.hash.slice(1) || 'tanaan');
