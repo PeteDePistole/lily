@@ -416,9 +416,9 @@ function renderNotes() {
   const done = state.notes.filter((n) => n.done).sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0));
   const showOpen = ui.notesFilter === 'open';
   const list = showOpen ? open : done;
+  $('#topbar-center').innerHTML = '<h2 class="topbar-title">Muistilista</h2>';
   return `
-  <div class="section-head"><h2>Muistilista</h2></div>
-  <form class="card quick-add" data-form="note" style="flex-wrap:wrap">
+  <form class="card quick-add" data-form="note" style="flex-wrap:wrap;margin-top:8px">
     <input type="text" name="title" placeholder="Lisää muistettava asia…" maxlength="120" aria-label="Uusi muistettava asia" required style="min-width:180px">
     <input type="date" name="due" aria-label="Eräpäivä (valinnainen)" style="width:auto;flex:0 0 150px">
     <button class="btn">Lisää</button>
