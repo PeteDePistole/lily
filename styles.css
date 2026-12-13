@@ -279,4 +279,9 @@ dialog::backdrop { background: rgba(20, 15, 10, .45); }
 .theme-prev[data-prev="night"] { --pv-card: #1f0f0f; --pv-accent: #b5524a; background: #0d0606; }
 .theme-opt input:checked + .theme-prev { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
 .theme-opt input:focus-visible + .theme-prev { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* Koot (ostokset): kolme vierekkäin, pelkät ikonit */
+.sizes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 12px; }
+.size { display: flex; align-items: center; gap: 8px; min-width: 0; cursor: text; }
+.size-ico { font-size: 1.5rem; line-height: 1; flex: none; }
+.size input { min-width: 0; text-align: center; padding: 8px 6px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

@@ -69,6 +69,7 @@ function defaultState() {
       r('Yösyöttö', 'yo', '02:00', 'daily'),
     ],
     completions: {},
+    sizes: { clothes: '', shoes: '', diaper: '' },
     notes: [
       { id: uid(), title: 'Varaa neuvola-aika', due: '', note: '', important: true, done: false, created: Date.now() },
     ],
@@ -94,6 +95,7 @@ function normalize(s) {
     notes: Array.isArray(s.notes) ? s.notes : [],
     shopping: Array.isArray(s.shopping) ? s.shopping : [],
     completions: s.completions && typeof s.completions === 'object' ? s.completions : {},
+    sizes: { ...d.sizes, ...(s.sizes || {}) },
     survey: undefined, // vanhan version kyselyvastaukset jätetään pois
   };
 }
@@ -471,13 +473,17 @@ function renderShopping() {
     return `<section class="card"><div class="period-head"><h3>${esc(c)}</h3><span class="muted small">${items.length}</span></div>
       <ul class="list">${items.map(shopItem).join('')}</ul></section>`;
   }).join('');
+  $('#topbar-center').innerHTML = '<h2 class="topbar-title">Hankinnat ja ostokset</h2>';
   return `
-  <div class="section-head"><h2>Hankinnat ja ostokset</h2></div>
-  <form class="card quick-add" data-form="shop" style="flex-wrap:wrap">
+  <form class="card quick-add" data-form="shop" style="flex-wrap:wrap;margin-top:8px">
     <input type="text" name="name" placeholder="Lisää tuote…" maxlength="80" aria-label="Uusi tuote" required style="min-width:160px">
     <select name="cat" aria-label="Kategoria" style="width:auto;flex:1 1 140px">${SHOP_CATS.map((c) => `<option>${esc(c)}</option>`).join('')}</select>
     <button class="btn">Lisää</button>
   </form>
+  <div class="card sizes">
+    ${SIZES.map((z) => `<label class="size" title="${z.label}"><span class="size-ico" aria-hidden="true">${z.ico}</span>
+      <input type="text" data-size="${z.id}" value="${esc(state.sizes[z.id])}" maxlength="12" aria-label="${z.label}" placeholder="–" autocomplete="off"></label>`).join('')}
+  </div>
   <div style="margin:0 0 14px">
     <div class="muted small" style="margin-bottom:6px">Usein tarvittavat – napauta lisätäksesi</div>
     <div class="chips">${SHOP_QUICK.map(([n, c]) => `<button class="chip ${openNames.has(n.toLowerCase()) ? 'on' : ''}" data-act="quick-shop" data-n="${esc(n)}" data-c="${esc(c)}">${openNames.has(n.toLowerCase()) ? '✓ ' : '+ '}${esc(n)}</button>`).join('')}</div>
@@ -486,6 +492,12 @@ function renderShopping() {
   ${done.length ? `<section class="card"><div class="period-head"><h3>Hankittu</h3><button class="btn danger small" data-act="clear-shop">Tyhjennä</button></div>
     <ul class="list">${done.map(shopItem).join('')}</ul></section>` : ''}`;
 }
+// Lapsen tämän hetken koot: näytetään pelkkinä ikoneina, nimi ruudunlukijalle ja vihjeeksi.
+const SIZES = [
+  { id: 'clothes', ico: '👕', label: 'Vaatteiden koko' },
+  { id: 'shoes', ico: '👟', label: 'Kengän koko' },
+  { id: 'diaper', ico: '🩲', label: 'Vaipan koko' },
+];
 function addShop(name, cat) {
   name = name.trim();
   if (!name) return;
@@ -632,6 +644,13 @@ view.addEventListener('change', (e) => {
     const s = state.shopping.find((x) => x.id === id);
     if (s) { s.done = t.checked; save(); render(); }
   }
+});
+// Koot tallentuvat kirjoittaessa ilman uudelleenpiirtoa (kohdistus säilyy).
+view.addEventListener('input', (e) => {
+  const k = e.target.dataset.size;
+  if (!k) return;
+  state.sizes[k] = e.target.value.trim();
+  save();
 });
 
 view.addEventListener('submit', (e) => {
