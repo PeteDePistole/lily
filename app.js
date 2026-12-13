@@ -328,10 +328,10 @@ function renderRoutines() {
       }).join('')}</ul></section>`;
   }).join('');
 
+  $('#topbar-center').innerHTML = '<h2 class="topbar-title">Muokkaa rutiineja</h2>';
+
   return `
-  <div class="section-head"><h2>Rutiinit</h2></div>
-  <p class="muted small" style="margin-top:-4px">Rutiinit jaetaan vuorokauden rytmiin: aamu, päivä, ilta ja yö. Napauta rutiinia muokataksesi.</p>
-  <div class="segmented">${filters}</div>
+  <div class="segmented" style="margin-top:8px">${filters}</div>
   ${groups || '<div class="card empty"><span class="e-ico">🔁</span>Ei rutiineja tässä ryhmässä.</div>'}
   <button class="fab" data-act="add-routine" aria-label="Lisää rutiini">+</button>`;
 }
