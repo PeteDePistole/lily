@@ -1,5 +1,5 @@
 // Yksinkertainen offline-välimuisti: sovellus toimii myös ilman verkkoa.
-const CACHE = 'lily-v19';
+const CACHE = 'lily-v20';
 const FONT_CACHE = 'lily-fonts'; // kirjasimet säilyvät versiosta toiseen
 const ASSETS = ['./', 'index.html', 'styles.css', 'app.js', 'manifest.webmanifest',
   'icons/logo.png', 'icons/favicon-32.png', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png'];
