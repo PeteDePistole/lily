@@ -1,5 +1,6 @@
 // Yksinkertainen offline-välimuisti: sovellus toimii myös ilman verkkoa.
-const CACHE = 'lily-v17';
+const CACHE = 'lily-v18';
+const FONT_CACHE = 'lily-fonts'; // kirjasimet säilyvät versiosta toiseen
 const ASSETS = ['./', 'index.html', 'styles.css', 'app.js', 'manifest.webmanifest',
   'icons/logo.png', 'icons/favicon-32.png', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
@@ -18,14 +19,22 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== FONT_CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
 
 // Verkko ensin, välimuisti varalla: päivitykset näkyvät heti kun verkko on saatavilla.
 self.addEventListener('fetch', (e) => {
-  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
+  if (e.request.method !== 'GET') return;
+  const host = new URL(e.request.url).hostname;
+  // Google Fonts: välimuisti ensin, jotta kirjasimet toimivat myös ilman verkkoa.
+  if (host === 'fonts.googleapis.com' || host === 'fonts.gstatic.com') {
+    e.respondWith(caches.open(FONT_CACHE).then((c) => c.match(e.request).then((hit) => hit ||
+      fetch(e.request).then((res) => { if (res.ok || res.type === 'opaque') c.put(e.request, res.clone()); return res; }))));
+    return;
+  }
+  if (new URL(e.request.url).origin !== location.origin) return;
   e.respondWith(
     fresh(e.request.url)
       .then((res) => {

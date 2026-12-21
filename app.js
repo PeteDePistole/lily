@@ -17,14 +17,17 @@ const todayKey = () => dateKey(new Date());
 const nowHM = () => { const d = new Date(); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
 const fmtDate = (k, opts = { weekday: 'short', day: 'numeric', month: 'numeric' }) => parseKey(k).toLocaleDateString('fi-FI', opts);
 
+// Kuvake piirrossarjasta (index.html): ico('aamu') -> <svg><use href="#i-aamu"/></svg>
+const ico = (n, cls = 'ico') => `<svg class="${cls}" aria-hidden="true" focusable="false"><use href="#i-${n}"/></svg>`;
+
 const WD = ['su', 'ma', 'ti', 'ke', 'to', 'pe', 'la'];
 const WD_ORDER = [1, 2, 3, 4, 5, 6, 0];
 
 const PERIODS = [
-  { id: 'aamu', name: 'Aamu', ico: '🌅', from: 5, to: 10, span: '05–10' },
-  { id: 'paiva', name: 'Päivä', ico: '☀️', from: 10, to: 16, span: '10–16' },
-  { id: 'ilta', name: 'Ilta', ico: '🌆', from: 16, to: 21, span: '16–21' },
-  { id: 'yo', name: 'Yö', ico: '🌙', from: 21, to: 5, span: '21–05' },
+  { id: 'aamu', name: 'Aamu', ico: ico('aamu'), from: 5, to: 10, span: '05–10' },
+  { id: 'paiva', name: 'Päivä', ico: ico('paiva'), from: 10, to: 16, span: '10–16' },
+  { id: 'ilta', name: 'Ilta', ico: ico('ilta'), from: 16, to: 21, span: '16–21' },
+  { id: 'yo', name: 'Yö', ico: ico('yo'), from: 21, to: 5, span: '21–05' },
 ];
 const periodOfHour = (h) => (h >= 5 && h < 10 ? 'aamu' : h >= 10 && h < 16 ? 'paiva' : h >= 16 && h < 21 ? 'ilta' : 'yo');
 const currentPeriod = () => periodOfHour(new Date().getHours());
@@ -171,8 +174,8 @@ function applyTheme() {
   root.dataset.theme = theme;
   root.dataset.accent = state.settings.accent;
   root.style.setProperty('--font-scale', state.settings.fontScale);
-  const bg = getComputedStyle(root).getPropertyValue('--bg').trim();
-  $('meta[name="theme-color"]').setAttribute('content', bg || '#f6f1ea');
+  const frame = getComputedStyle(root).getPropertyValue('--frame').trim();
+  $('meta[name="theme-color"]').setAttribute('content', frame || '#e8ddf5');
 }
 
 
@@ -222,7 +225,14 @@ function setTab(tab) {
   if (location.hash.slice(1) !== tab) history.replaceState(null, '', '#' + tab);
   render();
   window.scrollTo(0, 0);
+  // Porrastettu sisääntulo vain välilehteä vaihtaessa, ei jokaisella kuittauksella.
+  view.classList.remove('enter');
+  void view.offsetWidth;
+  view.classList.add('enter');
+  clearTimeout(enterTimer);
+  enterTimer = setTimeout(() => view.classList.remove('enter'), 1000);
 }
+let enterTimer;
 $$('.tab').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
 window.addEventListener('hashchange', () => setTab(location.hash.slice(1)));
 
@@ -269,7 +279,7 @@ function renderToday() {
     const list = due.filter((r) => r.period === p.id);
     if (!list.length) return '';
     return `<section class="card period" data-p="${p.id}" id="p-${p.id}">
-      <div class="period-head"><h3>${p.ico} ${p.name}${p.id === cur ? '<span class="now">nyt</span>' : ''}</h3>
+      <div class="period-head"><h3><span class="p-badge" aria-hidden="true">${p.ico}</span>${p.name}${p.id === cur ? '<span class="now">nyt</span>' : ''}</h3>
         <span class="muted small">${p.span}</span></div>
       <ul class="list">${list.map((r) => routineCheckItem(r, comp[r.id])).join('')}</ul>
     </section>`;
@@ -285,16 +295,16 @@ function renderToday() {
 
 
   <section class="card summary">
-    <div class="big">${done}/${due.length}</div>
+    <div class="big">${done}<small>/${due.length}</small></div>
     <div style="flex:1">
-      <div class="small muted" style="margin-bottom:6px">${due.length ? (done === due.length ? 'Kaikki päivän rutiinit tehty 🎉' : 'rutiinia tehty') : 'Ei rutiineja tälle päivälle'}</div>
+      <div class="small muted" style="margin-bottom:6px">${due.length ? (done === due.length ? 'Kaikki päivän rutiinit tehty' : 'rutiinia tehty') : 'Ei rutiineja tälle päivälle'}</div>
       <div class="progress" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><span style="width:${pct}%"></span></div>
     </div>
   </section>
 
   <div class="rhythm" aria-label="Vuorokauden rytmi">${rhythm}</div>
 
-  ${periods || `<div class="card empty"><span class="e-ico">🌿</span>Ei rutiineja tälle päivälle.<br><button class="btn small" style="margin-top:10px" data-act="goto" data-tab="rutiinit">Lisää rutiineja</button></div>`}`;
+  ${periods || `<div class="card empty"><span class="e-ico">${ico('kukka')}</span>Ei rutiineja tälle päivälle.<br><button class="btn small" style="margin-top:10px" data-act="goto" data-tab="rutiinit">Lisää rutiineja</button></div>`}`;
 }
 function routineCheckItem(r, doneAt) {
   const meta = [r.freq !== 'daily' ? scheduleLabel(r) : '', r.note, doneAt ? `✓ klo ${doneAt}` : ''].filter(Boolean).map(esc).join(' · ');
@@ -317,7 +327,7 @@ function renderRoutines() {
     const items = list.filter((r) => r.period === p.id);
     if (!items.length) return '';
     return `<section class="card period" data-p="${p.id}">
-      <div class="period-head"><h3>${p.ico} ${p.name}</h3><span class="muted small">${p.span}</span></div>
+      <div class="period-head"><h3><span class="p-badge" aria-hidden="true">${p.ico}</span>${p.name}</h3><span class="muted small">${p.span}</span></div>
       <ul class="list">${items.map((r) => {
         const nd = nextDue(r);
         const ndLabel = r.paused ? 'tauolla' : nd ? (dateKey(nd) === todayKey() ? 'tänään' : `seuraavaksi ${fmtDate(dateKey(nd))}`) : '';
@@ -325,7 +335,7 @@ function renderRoutines() {
           <div class="item-main"><div class="item-title">${esc(r.title)} ${r.paused ? '<span class="tag">tauolla</span>' : ''}</div>
           <div class="item-meta">${esc(scheduleLabel(r))}${ndLabel && !r.paused ? ' · ' + esc(ndLabel) : ''}${r.note ? ' · ' + esc(r.note) : ''}</div></div>
           ${r.time ? `<span class="time-chip">${esc(r.time)}</span>` : ''}
-          <div class="item-actions"><button data-act="edit-routine" data-id="${r.id}" aria-label="Muokkaa">✏️</button></div>
+          <div class="item-actions"><button data-act="edit-routine" data-id="${r.id}" aria-label="Muokkaa">${ico('kyna')}</button></div>
         </li>`;
       }).join('')}</ul></section>`;
   }).join('');
@@ -334,7 +344,7 @@ function renderRoutines() {
 
   return `
   <div class="segmented" style="margin-top:8px">${filters}</div>
-  ${groups || '<div class="card empty"><span class="e-ico">🔁</span>Ei rutiineja tässä ryhmässä.</div>'}
+  ${groups || `<div class="card empty"><span class="e-ico">${ico('rutiinit')}</span>Ei rutiineja tässä ryhmässä.</div>`}
   <button class="fab" data-act="add-routine" aria-label="Lisää rutiini">+</button>`;
 }
 
@@ -347,7 +357,7 @@ function routineForm(r) {
   <label class="field"><span>Nimi</span><input type="text" name="title" required maxlength="80" value="${esc(r.title)}" placeholder="esim. D-vitamiini"></label>
   <div class="row">
     <label class="field"><span>Kellonaika (valinnainen)</span><input type="time" name="time" value="${esc(r.time)}"></label>
-    <label class="field"><span>Vuorokauden aika</span><select name="period">${PERIODS.map((p) => `<option value="${p.id}" ${p.id === r.period ? 'selected' : ''}>${p.ico} ${p.name}</option>`).join('')}</select></label>
+    <label class="field"><span>Vuorokauden aika</span><select name="period">${PERIODS.map((p) => `<option value="${p.id}" ${p.id === r.period ? 'selected' : ''}>${p.name} ${p.span}</option>`).join('')}</select></label>
   </div>
   <label class="field"><span>Toistuvuus</span><select name="freq">${FREQS.map((x) => `<option value="${x.id}" ${x.id === r.freq ? 'selected' : ''}>${x.name}</option>`).join('')}</select></label>
   <div class="field" data-freq="weekly"><span class="muted small" style="display:block;margin-bottom:4px">Viikonpäivät</span>
@@ -407,9 +417,9 @@ function noteItem(n) {
   const meta = [dueLabel(n), n.note].filter(Boolean);
   return `<li class="item ${n.done ? 'done' : ''}">
     <input type="checkbox" class="check" data-act="toggle-note" data-id="${n.id}" ${n.done ? 'checked' : ''} aria-label="Merkitse tehdyksi: ${esc(n.title)}">
-    <div class="item-main"><div class="item-title">${n.important ? '⭐ ' : ''}${esc(n.title)}</div>
+    <div class="item-main"><div class="item-title">${n.important ? ico('tahti', 'ico ico-inline') : ''}${esc(n.title)}</div>
       ${meta.length ? `<div class="item-meta" ${late ? 'style="color:var(--danger)"' : ''}>${meta.map(esc).join(' · ')}</div>` : ''}</div>
-    <div class="item-actions"><button data-act="edit-note" data-id="${n.id}" aria-label="Muokkaa">✏️</button></div>
+    <div class="item-actions"><button data-act="edit-note" data-id="${n.id}" aria-label="Muokkaa">${ico('kyna')}</button></div>
   </li>`;
 }
 function renderNotes() {
@@ -430,7 +440,7 @@ function renderNotes() {
     <button data-act="nfilter" data-f="done" class="${!showOpen ? 'on' : ''}">Tehdyt (${done.length})</button>
   </div>
   <section class="card">
-    ${list.length ? `<ul class="list">${list.map(noteItem).join('')}</ul>` : `<div class="empty"><span class="e-ico">${showOpen ? '✨' : '📭'}</span>${showOpen ? 'Ei avoimia asioita.' : 'Ei vielä tehtyjä.'}</div>`}
+    ${list.length ? `<ul class="list">${list.map(noteItem).join('')}</ul>` : `<div class="empty"><span class="e-ico">${ico(showOpen ? 'kukka' : 'muistilista')}</span>${showOpen ? 'Ei avoimia asioita.' : 'Ei vielä tehtyjä.'}</div>`}
   </section>
   ${!showOpen && done.length ? '<p style="text-align:right"><button class="btn danger small" data-act="clear-notes">Poista tehdyt</button></p>' : ''}`;
 }
@@ -442,7 +452,7 @@ function editNote(id) {
     <label class="field"><span>Asia</span><input type="text" name="title" required maxlength="120" value="${esc(n.title)}"></label>
     <label class="field"><span>Eräpäivä (valinnainen)</span><input type="date" name="due" value="${esc(n.due)}"></label>
     <label class="field"><span>Lisätieto</span><input type="text" name="note" maxlength="200" value="${esc(n.note)}"></label>
-    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="important" ${n.important ? 'checked' : ''}> ⭐ Tärkeä (näkyy listan kärjessä)</label>
+    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="important" ${n.important ? 'checked' : ''}> ${ico('tahti', 'ico ico-inline')} Tärkeä (näkyy listan kärjessä)</label>
     ${dialogActions(true)}`, {
     onSave: (fd) => {
       const title = fd.get('title').trim();
@@ -460,7 +470,7 @@ function shopItem(s) {
     <input type="checkbox" class="check" data-act="toggle-shop" data-id="${s.id}" ${s.done ? 'checked' : ''} aria-label="Merkitse hankituksi: ${esc(s.name)}">
     <div class="item-main"><div class="item-title">${esc(s.name)} ${s.qty ? `<span class="tag">${esc(s.qty)}</span>` : ''}</div>
       ${s.note ? `<div class="item-meta">${esc(s.note)}</div>` : ''}</div>
-    <div class="item-actions"><button data-act="edit-shop" data-id="${s.id}" aria-label="Muokkaa">✏️</button></div>
+    <div class="item-actions"><button data-act="edit-shop" data-id="${s.id}" aria-label="Muokkaa">${ico('kyna')}</button></div>
   </li>`;
 }
 function renderShopping() {
@@ -488,15 +498,15 @@ function renderShopping() {
     <div class="muted small" style="margin-bottom:6px">Usein tarvittavat – napauta lisätäksesi</div>
     <div class="chips">${SHOP_QUICK.map(([n, c]) => `<button class="chip ${openNames.has(n.toLowerCase()) ? 'on' : ''}" data-act="quick-shop" data-n="${esc(n)}" data-c="${esc(c)}">${openNames.has(n.toLowerCase()) ? '✓ ' : '+ '}${esc(n)}</button>`).join('')}</div>
   </div>
-  ${groups || '<div class="card empty"><span class="e-ico">🧺</span>Ostoslista on tyhjä.</div>'}
+  ${groups || `<div class="card empty"><span class="e-ico">${ico('ostokset')}</span>Ostoslista on tyhjä.</div>`}
   ${done.length ? `<section class="card"><div class="period-head"><h3>Hankittu</h3><button class="btn danger small" data-act="clear-shop">Tyhjennä</button></div>
     <ul class="list">${done.map(shopItem).join('')}</ul></section>` : ''}`;
 }
 // Lapsen tämän hetken koot: näytetään pelkkinä ikoneina, nimi ruudunlukijalle ja vihjeeksi.
 const SIZES = [
-  { id: 'clothes', ico: '👕', label: 'Vaatteiden koko' },
-  { id: 'shoes', ico: '👟', label: 'Kengän koko' },
-  { id: 'diaper', ico: '🩲', label: 'Vaipan koko' },
+  { id: 'clothes', ico: ico('vaate'), label: 'Vaatteiden koko' },
+  { id: 'shoes', ico: ico('kenka'), label: 'Kengän koko' },
+  { id: 'diaper', ico: ico('vaippa'), label: 'Vaipan koko' },
 ];
 function addShop(name, cat) {
   name = name.trim();
@@ -530,13 +540,13 @@ function editShop(id) {
 
 // ---------- Asetukset ----------
 const ACCENTS = [
-  { id: 'lily', name: 'Lily', color: '#c7798a' }, { id: 'salvia', name: 'Salvia', color: '#6f9a83' },
-  { id: 'taivas', name: 'Taivas', color: '#5f8fb8' }, { id: 'persikka', name: 'Persikka', color: '#d98b5f' },
-  { id: 'laventeli', name: 'Laventeli', color: '#8c78b8' },
+  { id: 'lily', name: 'Lily', color: '#e07ba8' }, { id: 'salvia', name: 'Salvia', color: '#4e7b63' },
+  { id: 'taivas', name: 'Taivas', color: '#3f6f99' }, { id: 'persikka', name: 'Persikka', color: '#b5562f' },
+  { id: 'laventeli', name: 'Laventeli', color: '#6e5a9e' },
 ];
 const THEMES = [
-  { id: 'light', name: 'Vaalea', ico: '☀️' }, { id: 'dark', name: 'Tumma', ico: '🌑' },
-  { id: 'auto', name: 'Laitteen mukaan', ico: '🔄' }, { id: 'night', name: 'Yötila', ico: '🌙' },
+  { id: 'light', name: 'Vaalea', ico: ico('paiva', 'ico ico-inline') }, { id: 'dark', name: 'Tumma', ico: ico('yo', 'ico ico-inline') },
+  { id: 'auto', name: 'Laitteen mukaan', ico: ico('auto', 'ico ico-inline') }, { id: 'night', name: 'Yötila', ico: ico('tahti', 'ico ico-inline') },
 ];
 function openSettings() {
   const s = state.settings;
@@ -558,8 +568,8 @@ function openSettings() {
       <h3 style="margin-bottom:6px">Tiedot</h3>
       <p class="muted small" style="margin-top:0">Tiedot tallentuvat vain tälle laitteelle. Ota varmuuskopio ennen puhelimen vaihtoa tai selaimen tietojen tyhjennystä.</p>
       <div class="chips">
-        <button type="button" class="btn ghost small" id="exp-btn">⬇️ Vie varmuuskopio</button>
-        <label class="btn ghost small" style="cursor:pointer">⬆️ Tuo varmuuskopio<input type="file" id="imp-file" accept="application/json,.json" hidden></label>
+        <button type="button" class="btn ghost small" id="exp-btn">Vie varmuuskopio</button>
+        <label class="btn ghost small" style="cursor:pointer">Tuo varmuuskopio<input type="file" id="imp-file" accept="application/json,.json" hidden></label>
         <button type="button" class="btn danger small" id="reset-btn">Palauta alkutila</button>
       </div>
     </div>
